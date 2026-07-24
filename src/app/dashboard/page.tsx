@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signOut, onAuthStateChanged } from "firebase/auth";
+import { signOut, onAuthStateChanged, User } from "firebase/auth";
 import { auth, db } from "@/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  collection,
+  onSnapshot,
+} from "firebase/firestore";
+
 import { useRouter } from "next/navigation";
 import GPAChart from "../components/GPAChart";
 import { requirements } from "@/data/requirements";
@@ -16,86 +22,23 @@ export default function DashboardPage() {
   const [totalRequiredCredits, setTotalRequiredCredits] = useState(160);
   
   const [checkingAuth, setCheckingAuth] = useState(true);
-
-  const loadDashboardData = async () => {
-    const user = auth.currentUser;
-    if (user) {
-
-      const docRef = doc(db, "profiles", user.uid);
-
-      const docSnap = await getDoc(docRef);
-
-      if (docSnap.exists()) {
-
-        const profile = docSnap.data();
-
-        const departmentRequirements =
-          requirements[profile.department as keyof typeof requirements];
-
-        if (departmentRequirements) {
-
-          setTotalRequiredCredits(departmentRequirements.totalCredits);
-
-          setRequiredBaskets(departmentRequirements.baskets);
-
-        }
-
-      }
-
-    }
-
-    const savedCourses = localStorage.getItem("courses");
-
-    if (savedCourses) {
-      const courses = JSON.parse(savedCourses);
-
-      const totalCredits = courses.reduce(
-        (sum: number, course: any) => sum + Number(course.credits),
-        0
-      );
-
-      setCompletedCredits(totalCredits);
-
-      const basketTotals: Record<string, number> = {};
-
-      courses.forEach((course: any) => {
-        if (!basketTotals[course.type]) {
-          basketTotals[course.type] = 0;
-        }
-
-        basketTotals[course.type] += Number(course.credits);
-      });
-
-      setBasketCredits(basketTotals);
-
-    }
-  };
+  const [user, setUser] = useState<User | null>(null);
 
 
 
-  useEffect(() => {
-    loadDashboardData();
 
-    const handleStorageChange = () => {
-      loadDashboardData();
-    }
-
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   useEffect(() => {
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
 
       if (!user) {
+        setUser(null);
         router.replace("/login");
         return;
       }
 
+      setUser(user);
       setCheckingAuth(false);
 
     });
@@ -105,13 +48,67 @@ export default function DashboardPage() {
   }, [router]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      loadDashboardData();
-    }, 500);
 
-    return () => clearInterval(interval);
-  },[]);
+    
 
+    if (!user) return;
+
+    const unsubscribe = onSnapshot(
+      collection(db, "profiles", user.uid, "courses"),
+      async (snapshot) => {
+
+        const profileSnap = await getDoc(
+          doc(db, "profiles", user.uid)
+        );
+
+        if (profileSnap.exists()) {
+
+          const profile = profileSnap.data();
+
+          const departmentRequirements =
+            requirements[profile.department as keyof typeof requirements];
+
+          if (departmentRequirements) {
+
+            setTotalRequiredCredits(
+              departmentRequirements.totalCredits
+            );
+
+            setRequiredBaskets(
+              departmentRequirements.baskets
+            );
+
+          }
+
+        }
+
+        const courses = snapshot.docs.map((doc) => doc.data());
+
+        const totalCredits = courses.reduce(
+          (sum, course) => sum + Number(course.credits),
+          0
+        );
+
+        setCompletedCredits(totalCredits);
+
+        const basketTotals: Record<string, number> = {};
+
+        courses.forEach((course: any) => {
+          basketTotals[course.type] =
+            (basketTotals[course.type] || 0) +
+            Number(course.credits);
+        });
+
+        setBasketCredits(basketTotals);
+
+      }
+    );
+
+    return () => unsubscribe();
+
+  }, [user]);
+
+  
   const handleLogout = async () => {
 
     await signOut(auth);
