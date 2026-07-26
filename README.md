@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SmartTrack
 
-## Getting Started
+SmartTrack is a student academic planning and graduation progress tracking web application. It helps students manage courses, monitor completed and remaining credits, track basket-wise requirements, visualize GPA, and monitor overall graduation progress.
 
-First, run the development server:
+## Features
+
+* Student authentication with Firebase
+* Student dashboard
+* Course planner
+* Course and credit tracking
+* Basket-wise credit requirements
+* Remaining credit calculation
+* Graduation progress tracking
+* GPA visualization using Recharts
+* Firebase Firestore cloud storage
+* Real-time dashboard updates when courses are added
+* Responsive interface using Tailwind CSS
+
+## Tech Stack
+
+* **Next.js**
+* **React**
+* **TypeScript**
+* **Tailwind CSS**
+* **Firebase Authentication**
+* **Firebase Firestore**
+* **Recharts**
+
+## How It Works
+
+Students log in and access their academic dashboard. Courses can be added through the Planner. Course information is stored in Firebase Firestore, and the Dashboard uses a real-time Firestore listener to automatically update completed credits, basket-wise credits, and graduation progress when course data changes.
+
+## Project Documentation
+
+The technical write-up covering technical decisions, challenges, and future improvements is available in:
+
+[WRITEUP.md](./WRITEUP.md)
+
+## Demo Video
+
+[Watch the SmartTrack Demo](https://youtu.be/El5spoLlGU0)
+
+## Running the Project Locally
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Future Improvements
 
-## Learn More
+With more development time, SmartTrack could include a fully dynamic GPA/CGPA calculation system, a more complete student profile system, additional academic analytics, improved error handling and accessibility, and an AI-powered academic planning assistant.
 
-To learn more about Next.js, take a look at the following resources:
+## Author
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+SmartTrack — Student Academic Progress Tracking Project
